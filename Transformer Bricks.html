@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transformer Bricks</title>
+<style>
+:root{--bg:#f3f1ec;--pn:#fff;--ink:#1d2330;--mut:#6b7280;--ln:#d9d5cb;--code:#161b26;--codei:#dbe4f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--pn:#1b202b;--ink:#e6e9f0;--mut:#98a1b3;--ln:#2c3342}}
+:root[data-theme="dark"]{--bg:#12151c;--pn:#1b202b;--ink:#e6e9f0;--mut:#98a1b3;--ln:#2c3342}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{padding:14px 16px 4px}h1{margin:0;font:800 22px "Trebuchet MS",sans-serif;letter-spacing:-.3px}
+header p{margin:2px 0 8px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:8px;padding:5px 10px}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #4c7cf0;outline-offset:1px}
+.app{display:grid;grid-template-columns:190px minmax(0,1fr) 300px;gap:12px;padding:10px 16px}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.pn h2{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:700}
+.pal{display:flex;flex-direction:column;gap:6px}
+.blk{background:var(--c);color:#fff;border-radius:9px;margin:2px 0;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.blk.sel{outline:3px solid var(--ink);outline-offset:1px}
+.hd{padding:7px 10px;display:flex;gap:8px;align-items:center;font-weight:700;cursor:grab}
+.hd small{font-weight:400;opacity:.88;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd b{margin-left:auto}
+.ic{background:rgba(0,0,0,.22);border:0;color:#fff;padding:0 7px;border-radius:5px;line-height:20px}
+.in{margin:0 8px 8px 18px;background:rgba(0,0,0,.2);border-radius:7px;padding:4px 6px 2px}
+.slot{height:8px;border-radius:4px;transition:height .1s}.slot.over{height:24px;background:rgba(127,127,127,.45)}
+.empty{color:var(--mut);font-size:12px;padding:2px 4px}.in .empty{color:rgba(255,255,255,.75)}
+.attn{--c:#4c7cf0}.mlp{--c:#25a066}.moe{--c:#e07b17}.repeat{--c:#a9841a}.loop{--c:#1e9db0}.custom{--c:#c8478f}
+.fld{display:flex;flex-direction:column;gap:2px;margin-bottom:7px}.fld label{color:var(--mut);font-size:12px}
+.fld.chk{flex-direction:row;align-items:center;gap:8px}.fld.chk label{color:var(--ink);font-size:13px}
+input[type=number],input[type=text],select,textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:6px;padding:4px 6px;width:100%}
+textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:84px;resize:vertical}
+.st{font-size:13px}.st b{font-size:18px}.warn{color:#d2453b;font-size:12px;margin-top:4px}
+.code{margin:0 16px 20px}.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button.on{background:var(--ink);color:var(--bg)}
+pre{margin:0;background:var(--code);color:var(--codei);border-radius:10px;padding:12px;overflow:auto;max-height:520px;font:12px/1.5 ui-monospace,Consolas,monospace;tab-size:4}
+.side{display:flex;flex-direction:column;gap:12px}
+:root{--bg:#f6f4ef;--ln:#e2ded3}
+body{font-size:15px}
+.app{grid-template-columns:210px minmax(0,1fr) 320px;gap:16px}
+.pn{border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.blk{border-radius:14px;margin:3px 0;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hd{padding:9px 12px;cursor:default;flex-wrap:wrap}
+.grip{cursor:grab;opacity:.75;user-select:none;padding:0 2px;font-size:16px}
+.mini{width:56px;padding:2px 4px;border-radius:6px;border:0;background:rgba(255,255,255,.93);color:#1d2330;font-weight:600;text-align:center}
+.lb{font-size:12px;font-weight:400;opacity:.92}
+.in{margin:0 10px 10px 22px;background:rgba(0,0,0,.14);border-radius:10px;padding:4px 8px 2px}
+.slot{height:10px}.slot.over{height:28px;background:rgba(255,255,255,.5);outline:2px dashed rgba(255,255,255,.85)}
+.pal .blk{cursor:pointer;transition:transform .12s}.pal .blk:hover{transform:translateX(3px)}
+.pal h3{margin:10px 0 0;font-size:12px;color:var(--mut);font-weight:700}
+
+.parallel{--c:#7a5af8}
+.cap{text-align:center;padding:10px;border:2px dashed var(--ln);border-radius:14px;color:var(--mut);font-size:13px;margin:4px 0}
+@media(min-width:861px){.side{position:sticky;top:12px;align-self:start}}
+#code{display:block;width:100%;height:520px;background:var(--code);color:var(--codei);border:0;border-radius:14px;padding:14px;font:12.5px/1.55 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre;tab-size:4}
+pre{display:none}
+</style></head><body>
+<header><h1>Transformer Bricks</h1>
+<p>Klick links auf einen Baustein, um ihn hinzuzufügen. Am Griff ⠿ ziehst du Blöcke frei umher, Zahlen änderst du direkt im Block. Unten kommt der PyTorch-Code.</p>
+<div class="bar"><button id="undo">↶ Rückgängig</button><span id="presets" class="bar"></span></div></header>
+<div class="app">
+<div class="pn"><h2>Bausteine</h2><div class="pal" id="pal"></div></div>
+<div class="pn"><h2>Dein Modell (Embedding → Blöcke → Norm → LM-Head)</h2><div id="tree"></div></div>
+<div class="side"><div class="pn"><h2>Ausgewählter Block</h2><div id="insp"></div></div>
+<div class="pn"><h2>Modell &amp; Training</h2><div id="glob"></div><div class="st" id="stats"></div></div></div>
+</div>
+<div class="code"><div class="tabs" id="tabs"></div><textarea id="code" spellcheck="false" aria-label="Erzeugter Code, frei editierbar"></textarea><div class="bar" style="margin-top:8px"><button id="copy">Datei kopieren</button><span id="msg" style="color:var(--mut);align-self:center"></span><span style="color:var(--mut);align-self:center;margin-left:auto">Der Code ist editierbar; wenn du Blöcke änderst, wird er neu erzeugt.</span></div></div>
+<script>
+const T={attn:['Attention','Tokens schauen aufeinander'],mlp:['MLP','Feed-Forward'],moe:['Mixture of Experts','Experten per Router'],repeat:['Wiederhole ×N','N Schichten, eigene Gewichte'],loop:['Schleife ×N','Recurrent Depth, geteilte Gewichte'],parallel:['Parallel','Zweige nebeneinander, Ergebnisse summiert'],custom:['Eigener Block','eigener Python-Code']};
+const INL={attn:['heads','kv'],mlp:['mult'],moe:['experts','topk'],repeat:['n'],loop:['n']},LB={heads:'Köpfe',kv:'KV',mult:'Breite ×',experts:'Experten',topk:'top-k',n:'×'};
+const TPL={'Token-Shift':{name:'TokenShift',init:'self.mix = nn.Parameter(torch.full((d,), 0.5))\nself.proj = nn.Linear(d, d, bias=False)',fwd:'prev = F.pad(x, (0, 0, 1, -1))\nreturn self.proj(x * self.mix + prev * (1 - self.mix))'},'Leer':{name:'MeinBlock',init:'pass',fwd:'return x'}};
+const TR={heads:'Köpfe','KV heads (GQA; 1 = MQA)':'KV-Köpfe (GQA; 1 = MQA)','residual mode':'Residual-Modus',activation:'Aktivierung','hidden width × d':'Breite × d',experts:'Experten','top-k per token':'top-k pro Token','shared experts':'Shared Experts','expert width × d':'Expertenbreite × d','balance loss weight':'Balance-Loss-Gewicht','layers (unique weights)':'Schichten (eigene Gewichte)','max iterations':'max. Durchläufe','re-inject input each pass':'Eingang je Durchlauf neu einspeisen','random depth while training':'zufällige Tiefe im Training','class name':'Klassenname','__init__ body (d = model width)':'__init__-Code (d = Modellbreite)','forward body (x in, return y)':'forward-Code (x rein, y zurück)',d_model:'Modellbreite d','context length':'Kontextlänge','tie embeddings':'Embeddings teilen',norm:'Normalisierung','peak LR':'Max-Lernrate','micro-batch':'Micro-Batch','grad accumulation':'Gradient-Accumulation','train steps':'Trainingsschritte','warmup steps':'Warmup-Schritte',vocab:'Vokabular','QK-norm':'QK-Norm'};
+const CONT={repeat:1,loop:1,parallel:1},RES=['add','gated','attnres','none'],ACT=['swiglu','gelu','relu2'];
+const DEF={attn:{heads:16,kv:4,rope:true,qkn:true,res:'add'},mlp:{act:'swiglu',mult:2.67,res:'add'},moe:{experts:8,topk:2,shared:1,mult:1,act:'swiglu',aux:0.01,res:'add'},repeat:{n:24},parallel:{},loop:{n:4,inject:true,rand:true},
+custom:{name:'GatedConv',res:'add',init:'self.conv = nn.Conv1d(d, d, 4, padding=3, groups=d)\nself.gate = nn.Linear(d, d)',fwd:'y = self.conv(x.transpose(1, 2))[..., :x.size(1)].transpose(1, 2)\nreturn y * torch.sigmoid(self.gate(x))'}};
+const F={attn:[['heads','n'],['kv','n','KV heads (GQA; 1 = MQA)'],['rope','b','RoPE'],['qkn','b','QK-norm'],['res','s','residual mode',RES]],
+mlp:[['act','s','activation',ACT],['mult','n','hidden width × d'],['res','s','residual mode',RES]],
+moe:[['experts','n'],['topk','n','top-k per token'],['shared','n','shared experts'],['mult','n','expert width × d'],['act','s','activation',ACT],['aux','n','balance loss weight'],['res','s','residual mode',RES]],
+repeat:[['n','n','layers (unique weights)']],parallel:[],loop:[['n','n','max iterations'],['inject','b','re-inject input each pass'],['rand','b','random depth while training']],
+custom:[['name','t','class name'],['res','s','residual mode',RES],['init','a','__init__ body (d = model width)'],['fwd','a','forward body (x in, return y)']]};
+const GF=[['vocab','n'],['d','n','d_model'],['seq','n','context length'],['tie','b','tie embeddings'],['norm','s','norm',['rms','layer']],['lr','n','peak LR'],['batch','n','micro-batch'],['accum','n','grad accumulation'],['steps','n','train steps'],['warm','n','warmup steps'],['extra','a','Eigener Python-Code (Imports, Hilfsklassen für eigene Blöcke)']];
+let G={vocab:50304,d:1280,seq:2048,tie:true,norm:'rms',lr:0.0003,batch:8,accum:16,steps:20000,warm:500,extra:''},uid=1,root=[],sel=0,tab='model.py';
+const mk=(t,p,ch)=>{const n={id:uid++,t,p:{...DEF[t],...p}};if(CONT[t])n.ch=ch||[];return n};
+const A=p=>mk('attn',p),M=p=>mk('mlp',p),E=p=>mk('moe',p);
+const PRE={'Standard (Llama-Stil)':()=>[mk('repeat',{n:24},[A(),M()])],'Mixture of Experts':()=>[mk('repeat',{n:12},[A(),E()])],
+'Recurrent Depth':()=>[mk('repeat',{n:2},[A(),M()]),mk('loop',{n:8},[A(),M()]),mk('repeat',{n:2},[A(),M()])],
+'Attention Residuals':()=>[mk('repeat',{n:24},[A({res:'attnres'}),M({res:'attnres'})])],
+'Parallel (PaLM-Stil)':()=>[mk('repeat',{n:24},[mk('parallel',{},[A(),M()])])],'Wilder Mix':()=>[mk('repeat',{n:2},[mk('custom',{}),M()]),mk('loop',{n:6},[A(),E({res:'gated'})])],'Leeren':()=>[]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+function find(id,arr=root,par=0){for(let i=0;i<arr.length;i++){if(arr[i].id===id)return{n:arr[i],arr,i,par};if(arr[i].ch){const r=find(id,arr[i].ch,arr[i].id);if(r)return r}}return null}
+const kids=pid=>pid?find(pid).n.ch:root;
+function desc(n){const p=n.p;return({attn:`${p.heads}h/${p.kv}kv ${p.res}`,mlp:`${p.act} ×${p.mult} ${p.res}`,moe:`${p.experts}e top${p.topk}${p.shared?'+'+p.shared+'sh':''} ${p.res}`,repeat:`×${p.n}`,loop:`×${p.n}${p.inject?' inject':''}${p.rand?' rand':''}`,custom:`${p.name} ${p.res}`,parallel:`${n.ch.length} Zweige`})[n.t]}
+function slot(pid,i){return`<div class="slot" data-p="${pid}" data-i="${i}"></div>`}
+function list(arr,pid){return slot(pid,0)+arr.map((n,i)=>blk(n)+slot(pid,i+1)).join('')}
+function blk(n){const p=n.p,inl=(INL[n.t]||[]).map(k=>`<span class="lb">${LB[k]}</span><input class="mini" type="number" step="any" value="${p[k]}" data-o="i" data-id="${n.id}" data-k="${k}" data-t="n">`).join(''),rs=p.res&&p.res!=='add'?`<span class="lb">${p.res}</span>`:'',nm=n.t==='custom'?`<span class="lb">${esc(p.name)}</span>`:'';
+return`<div class="blk ${n.t}${n.id===sel?' sel':''}" data-id="${n.id}"><div class="hd"><span class="grip" draggable="true" data-grip="${n.id}" title="Ziehen">⠿</span>${n.ch?`<button class="ic" data-a="col">${n.col?'▸':'▾'}</button>`:''}${T[n.t][0]} ${nm}${inl}${rs}<span style="flex:1"></span><button class="ic" data-a="dup" title="Duplizieren">⧉</button><button class="ic" data-a="up">↑</button><button class="ic" data-a="dn">↓</button><button class="ic" data-a="del">×</button></div>${n.ch&&!n.col?`<div class="in">${n.ch.length?'':'<div class="empty">Hier Bausteine ablegen</div>'}${list(n.ch,n.id)}</div>`:''}</div>`}
+const hid=x=>64*Math.max(1,Math.round(x/64));
+function count(arr){let t=0,a=0;const d=G.d;for(const n of arr){const p=n.p;let ct=0,ca=0;
+if(n.t==='attn'){const hd=d/p.heads;ct=ca=2*d*d+2*d*p.kv*hd}
+else if(n.t==='mlp'){ct=ca=(p.act==='swiglu'?3:2)*d*hid(d*p.mult)}
+else if(n.t==='moe'){const e=(p.act==='swiglu'?3:2)*d*hid(d*p.mult);ct=d*p.experts+(+p.experts+ +p.shared)*e;ca=d*p.experts+(+p.topk+ +p.shared)*e}
+else if(n.t==='parallel'){const c=count(n.ch);ct=c[0];ca=c[1]}
+else if(n.t==='repeat'){const c=count(n.ch);ct=c[0]*p.n;ca=c[1]*p.n}
+else if(n.t==='loop'){const c=count(n.ch),ad=p.inject?2*d*d:0;ct=c[0]+ad;ca=(c[1]+ad)*p.n}
+t+=ct;a+=ca}return[t,a]}
+const fm=x=>x>=1e9?(x/1e9).toFixed(2)+'B':(x/1e6).toFixed(1)+'M';
+function walk(arr,f){arr.forEach(n=>{f(n);if(n.ch)walk(n.ch,f)})}
+function stats(){const c=count(root),e=G.vocab*G.d,tot=c[0]+e*(G.tie?1:2),act=c[1]+e;const w=[];
+if(G.d%1||root.length===0)w.push('Füge mindestens einen Block hinzu.');
+walk(root,n=>{const p=n.p;if(n.t==='attn'){if(G.d%p.heads)w.push('Modellbreite muss durch Köpfe teilbar sein.');if(p.heads%p.kv)w.push('Köpfe müssen durch KV-Köpfe teilbar sein.')}if(n.t==='moe'&&p.topk>p.experts)w.push('top-k ist größer als die Zahl der Experten.');if(n.t==='custom')w.push('Eigene Blöcke werden nicht mitgezählt.')});
+$('stats').innerHTML=`<div><b>${fm(tot)}</b> Parameter gesamt</div><div><b>${fm(act)}</b> aktiv pro Token (Schleifen pro Durchlauf gezählt)</div>`+[...new Set(w)].map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
+function fields(box,obj,defs,o){box.innerHTML=defs.map(([k,t,l,opt])=>{l=l||k;l=TR[l]||l;const v=obj[k],id=`${o}_${k}`;
+if(t==='b')return`<div class="fld chk"><input type="checkbox" id="${id}" data-o="${o}" data-k="${k}" data-t="b" ${v?'checked':''}><label for="${id}">${l}</label></div>`;
+const inp=t==='s'?`<select id="${id}" data-o="${o}" data-k="${k}" data-t="s">${opt.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('')}</select>`:t==='a'?`<textarea id="${id}" data-o="${o}" data-k="${k}" data-t="a" spellcheck="false">${esc(v)}</textarea>`:`<input id="${id}" type="${t==='n'?'number':'text'}" ${t==='n'?'step="any"':''} value="${esc(v)}" data-o="${o}" data-k="${k}" data-t="${t}">`;
+return`<div class="fld"><label for="${id}">${l}</label>${inp}</div>`}).join('')}
+function insp(){const r=sel&&find(sel);if(!r){$('insp').innerHTML='<div class="empty">Klick auf einen Block, um Details zu ändern.</div>';return}fields($('insp'),r.n.p,F[r.n.t],'n');if(!F[r.n.t].length)$('insp').innerHTML='<div class="empty">Parallel hat keine Einstellungen: Alle Blöcke darin bekommen denselben Eingang, ihre Ergebnisse werden addiert (wie bei PaLM).</div>'}
+function refresh(){$('tree').innerHTML='<div class="cap">Token-Embedding (Vokabular × d)</div>'+(root.length?'':'<div class="empty">Noch leer. Klick links einen Baustein an.</div>')+list(root,0)+'<div class="cap">Norm → LM-Head → nächstes Token</div>';stats();edits={};codeOut()}
+function render(){insp();refresh()}
+/* ---------- code generation ---------- */
+const py=b=>b?'True':'False';
+function ind(s,n){return s.split('\n').map(l=>' '.repeat(n)+l).join('\n')}
+function names(){const seen={},m={};walk(root,n=>{if(n.t==='custom'){let b=(n.p.name||'Custom').replace(/\W/g,'')||'Custom';if(/^\d/.test(b))b='C'+b;seen[b]=(seen[b]||0)+1;m[n.id]=seen[b]>1?b+'_'+seen[b]:b}});return m}
+function gen(){const use=new Set(),res=new Set(),cn=names(),customs=[];
+walk(root,n=>{use.add(n.t);if(n.p.res)res.add(n.p.res);if(n.t==='custom')customs.push(n)});
+const sub=(n,fn,s)=>`${' '.repeat(s)}Sub(D, ${fn}, res='${n.p.res}')`;
+const ex=(n,s)=>{const p=n.p,sp=' '.repeat(s);
+if(n.t==='repeat')return`${sp}Seq([Seq([\n${exs(n.ch,s+4)}\n${sp}]) for _ in range(${p.n})])`;
+if(n.t==='parallel')return`${sp}Par([\n${exs(n.ch,s+4)}\n${sp}])`;
+if(n.t==='loop')return`${sp}Loop(Seq([\n${exs(n.ch,s+4)}\n${sp}]), n=${p.n}, inject=${py(p.inject)}, rand=${py(p.rand)}, d=D)`;
+if(n.t==='attn')return sub(n,`Attn(D, ${p.heads}, ${p.kv}, rope=${py(p.rope)}, qk_norm=${py(p.qkn)})`,s);
+if(n.t==='mlp')return sub(n,`MLP(D, hid(D*${p.mult}), '${p.act}')`,s);
+if(n.t==='moe')return sub(n,`MoE(D, hid(D*${p.mult}), ${p.experts}, ${p.topk}, ${p.shared}, '${p.act}', ${p.aux})`,s);
+return sub(n,`${cn[n.id]}(D)`,s)};
+const exs=(l,s)=>l.map(n=>ex(n,s)).join(',\n');
+const moe=use.has('moe'),hasMlp=use.has('mlp')||moe;
+let m=`# model.py - generated by Transformer Bricks
+import math, torch, torch.nn as nn, torch.nn.functional as F
+from dataclasses import dataclass
+
+@dataclass
+class Cfg:
+    vocab: int = ${G.vocab}
+    d: int = ${G.d}
+    seq: int = ${G.seq}
+
+def hid(x, m=64): return max(m, int(m * round(x / m)))
+
+class RMSNorm(nn.Module):
+    def __init__(s, d, eps=1e-6):
+        super().__init__(); s.eps = eps; s.w = nn.Parameter(torch.ones(d))
+    def forward(s, x):
+        return (x.float() * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + s.eps)).type_as(x) * s.w
+
+Norm = ${G.norm==='rms'?'RMSNorm':'nn.LayerNorm'}
+
+class Seq(nn.Module):
+    def __init__(s, mods):
+        super().__init__(); s.m = nn.ModuleList(mods)
+    def forward(s, x, hist):
+        for m in s.m: x = m(x, hist)
+        return x
+
+class Sub(nn.Module):  # pre-norm sublayer + residual mode
+    def __init__(s, d, fn, res='add'):
+        super().__init__(); s.fn, s.res, s.norm = fn, res, Norm(d)
+        if res == 'gated': s.g = nn.Parameter(torch.zeros(1))
+        if res == 'attnres': s.agg = AttnRes(d)
+    def forward(s, x, hist):
+        y = s.fn(s.norm(x))
+        if s.res == 'add': x = x + y
+        elif s.res == 'gated': x = x + s.g * y
+        elif s.res == 'attnres': hist.append(y); x = s.agg(hist)
+        else: x = y
+        return x
+`;
+if(res.has('attnres'))m+=`
+class AttnRes(nn.Module):  # softmax attention over earlier layer outputs (depth-wise)
+    def __init__(s, d):
+        super().__init__(); s.q = nn.Parameter(torch.zeros(d)); s.n = Norm(d)
+    def forward(s, hist):
+        H = torch.stack(hist)                      # L,B,T,D
+        a = (s.n(H) * s.q).sum(-1).softmax(0)      # L,B,T
+        return (a.unsqueeze(-1) * H).sum(0)
+`;
+if(use.has('attn'))m+=`
+def rope(q, k, base=10000.0):
+    T, hd = q.shape[2], q.shape[3]
+    f = 1.0 / (base ** (torch.arange(0, hd, 2, device=q.device).float() / hd))
+    a = torch.outer(torch.arange(T, device=q.device).float(), f)
+    c, s_ = a.cos()[None, None], a.sin()[None, None]
+    def r(x):
+        x1, x2 = x[..., ::2], x[..., 1::2]
+        return torch.stack((x1 * c - x2 * s_, x1 * s_ + x2 * c), -1).flatten(-2).type_as(x)
+    return r(q), r(k)
+
+class Attn(nn.Module):
+    def __init__(s, d, heads, kv, rope=True, qk_norm=True):
+        super().__init__(); s.h, s.kv, s.hd, s.rope = heads, kv, d // heads, rope
+        s.q = nn.Linear(d, d, bias=False); s.o = nn.Linear(d, d, bias=False)
+        s.k = nn.Linear(d, kv * s.hd, bias=False); s.v = nn.Linear(d, kv * s.hd, bias=False)
+        s.qn = Norm(s.hd) if qk_norm else nn.Identity(); s.kn = Norm(s.hd) if qk_norm else nn.Identity()
+    def forward(s, x):
+        B, T, _ = x.shape
+        q = s.q(x).view(B, T, s.h, s.hd).transpose(1, 2)
+        k = s.k(x).view(B, T, s.kv, s.hd).transpose(1, 2)
+        v = s.v(x).view(B, T, s.kv, s.hd).transpose(1, 2)
+        q, k = s.qn(q), s.kn(k)
+        if s.rope: q, k = rope(q, k)
+        k, v = k.repeat_interleave(s.h // s.kv, 1), v.repeat_interleave(s.h // s.kv, 1)
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return s.o(y.transpose(1, 2).reshape(B, T, -1))
+`;
+if(hasMlp)m+=`
+class MLP(nn.Module):
+    def __init__(s, d, h, act='swiglu'):
+        super().__init__(); s.act = act
+        s.up = nn.Linear(d, h * (2 if act == 'swiglu' else 1), bias=False); s.down = nn.Linear(h, d, bias=False)
+    def forward(s, x):
+        u = s.up(x)
+        if s.act == 'swiglu': a, b = u.chunk(2, -1); u = F.silu(a) * b
+        elif s.act == 'gelu': u = F.gelu(u)
+        else: u = F.relu(u) ** 2
+        return s.down(u)
+`;
+if(moe)m+=`
+class MoE(nn.Module):  # top-k routed experts + optional shared experts + load-balance loss
+    def __init__(s, d, h, n, k, shared=0, act='swiglu', aux_w=0.01):
+        super().__init__(); s.n, s.k, s.aux_w, s.aux = n, k, aux_w, 0.
+        s.router = nn.Linear(d, n, bias=False)
+        s.experts = nn.ModuleList(MLP(d, h, act) for _ in range(n))
+        s.shared = nn.ModuleList(MLP(d, h, act) for _ in range(shared))
+    def forward(s, x):
+        B, T, D = x.shape; f = x.reshape(-1, D)
+        p = F.softmax(s.router(f).float(), -1)
+        w, i = p.topk(s.k, -1); w = w / w.sum(-1, keepdim=True)
+        out = torch.zeros_like(f)
+        for e, ex in enumerate(s.experts):
+            tok, slot = (i == e).nonzero(as_tuple=True)
+            if tok.numel(): out.index_add_(0, tok, (ex(f[tok]) * w[tok, slot, None]).to(out.dtype))
+        for sh in s.shared: out = out + sh(f)
+        load = F.one_hot(i, s.n).float().sum(1).mean(0) / s.k
+        s.aux = s.aux + s.aux_w * s.n * (load * p.mean(0)).sum()
+        return out.view(B, T, D)
+`;
+if(use.has('parallel'))m+=`
+class Par(nn.Module):  # parallel branches on the same input, their deltas are summed (PaLM-style)
+    def __init__(s, mods):
+        super().__init__(); s.m = nn.ModuleList(mods)
+    def forward(s, x, hist):
+        return x + sum(m(x, list(hist)) - x for m in s.m)
+`;
+if(use.has('loop'))m+=`
+class Loop(nn.Module):  # recurrent depth: the same body applied n times (shared weights)
+    def __init__(s, body, n, inject=True, rand=True, d=None):
+        super().__init__(); s.body, s.n, s.rand = body, n, rand
+        s.adapt = nn.Linear(2 * d, d, bias=False) if inject else None
+    def forward(s, x, hist):
+        e = x; n = int(torch.randint(1, s.n + 1, (1,))) if (s.training and s.rand) else s.n
+        for _ in range(n):
+            if s.adapt is not None: x = s.adapt(torch.cat([x, e], -1))
+            x = s.body(x, hist)
+        return x
+`;
+if(G.extra.trim())m+='\n# --- eigener Code ---\n'+G.extra+'\n';customs.forEach(n=>{m+=`
+class ${cn[n.id]}(nn.Module):  # custom block
+    def __init__(self, d):
+        super().__init__()
+${ind(n.p.init||'pass',8)}
+    def forward(self, x):
+${ind(n.p.fwd||'return x',8)}
+`});
+m+=`
+class LM(nn.Module):
+    def __init__(s, cfg):
+        super().__init__(); D = cfg.d
+        s.emb = nn.Embedding(cfg.vocab, D)
+        s.body = Seq([
+${exs(root,12)}
+        ])
+        s.norm = Norm(D)
+        s.head = nn.Linear(D, cfg.vocab, bias=False)
+        s.apply(s._init)
+${G.tie?'        s.head.weight = s.emb.weight\n':''}${moe?'        s.moes = [m for m in s.modules() if isinstance(m, MoE)]\n':''}
+    @staticmethod
+    def _init(m):
+        if isinstance(m, (nn.Linear, nn.Embedding)): nn.init.normal_(m.weight, 0, 0.02)
+
+    def forward(s, idx, targets=None):
+${moe?'        for m in s.moes: m.aux = 0.\n':''}        x = s.emb(idx); hist = [x]
+        x = s.body(x, hist)
+        logits = s.head(s.norm(x)); loss = None
+        if targets is not None:
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)).float(), targets.view(-1))
+${moe?'            loss = loss + sum(m.aux for m in s.moes)\n':''}        return logits, loss
+`;
+const tr=`# train.py - generated by Transformer Bricks
+# data: 'train.bin' = flat uint16 token ids (e.g. tiktoken gpt2 encoded corpus)
+import math, time, torch, numpy as np
+from model import LM, Cfg
+cfg = Cfg(); dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+B, ACC, STEPS, WARM, LR = ${G.batch}, ${G.accum}, ${G.steps}, ${G.warm}, ${G.lr}
+data = np.memmap('train.bin', dtype=np.uint16, mode='r')
+
+def get_batch():
+    ix = torch.randint(len(data) - cfg.seq - 1, (B,))
+    x = torch.stack([torch.from_numpy(data[i:i + cfg.seq].astype(np.int64)) for i in ix])
+    y = torch.stack([torch.from_numpy(data[i + 1:i + 1 + cfg.seq].astype(np.int64)) for i in ix])
+    return x.to(dev), y.to(dev)
+
+model = LM(cfg).to(dev)
+print('params: %.1fM' % (sum(p.numel() for p in model.parameters()) / 1e6))
+dec = [p for p in model.parameters() if p.dim() >= 2]; nod = [p for p in model.parameters() if p.dim() < 2]
+opt = torch.optim.AdamW([{'params': dec, 'weight_decay': 0.1}, {'params': nod, 'weight_decay': 0.0}],
+                        lr=LR, betas=(0.9, 0.95), fused=(dev == 'cuda'))
+amp = torch.autocast(dev, dtype=torch.bfloat16, enabled=(dev == 'cuda'))
+
+def lr_at(s):
+    if s < WARM: return LR * (s + 1) / WARM
+    return LR * (0.1 + 0.45 * (1 + math.cos(math.pi * (s - WARM) / max(1, STEPS - WARM))))
+
+for step in range(STEPS):
+    for g in opt.param_groups: g['lr'] = lr_at(step)
+    t0, tot = time.time(), 0.
+    for _ in range(ACC):
+        x, y = get_batch()
+        with amp: _, loss = model(x, y)
+        (loss / ACC).backward(); tot += loss.item() / ACC
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step(); opt.zero_grad(set_to_none=True)
+    if step % 20 == 0: print('step %d loss %.4f lr %.2e %.0fms' % (step, tot, lr_at(step), (time.time() - t0) * 1e3))
+    if step and step % 1000 == 0: torch.save({'model': model.state_dict(), 'cfg': cfg.__dict__}, 'ckpt.pt')
+torch.save({'model': model.state_dict(), 'cfg': cfg.__dict__}, 'ckpt.pt')
+`;
+const ge=`# generate.py - generated by Transformer Bricks (no KV cache: simple and architecture-agnostic)
+import sys, torch, tiktoken
+from model import LM, Cfg
+dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+ck = torch.load('ckpt.pt', map_location=dev); cfg = Cfg(**ck['cfg'])
+model = LM(cfg).to(dev); model.load_state_dict(ck['model']); model.eval()
+enc = tiktoken.get_encoding('gpt2')
+
+@torch.no_grad()
+def generate(prompt, n=200, temp=0.8, top_k=50, top_p=0.95):
+    idx = torch.tensor([enc.encode_ordinary(prompt)], device=dev)
+    for _ in range(n):
+        lg = model(idx[:, -cfg.seq:])[0][:, -1].float() / max(temp, 1e-5)
+        if top_k:
+            v, _ = lg.topk(min(top_k, lg.size(-1))); lg[lg < v[:, [-1]]] = -float('inf')
+        if top_p < 1:
+            s, i = lg.sort(-1, descending=True); p = s.softmax(-1)
+            s[(p.cumsum(-1) - p) > top_p] = -float('inf')
+            lg = torch.full_like(lg, -float('inf')).scatter(1, i, s)
+        idx = torch.cat([idx, torch.multinomial(lg.softmax(-1), 1)], 1)
+    return enc.decode(idx[0].tolist())
+
+if __name__ == '__main__':
+    print(generate(' '.join(sys.argv[1:]) or 'Once upon a time'))
+`;
+return{'model.py':m,'train.py':tr,'generate.py':ge}}
+function codeOut(){const f=gen();$('tabs').innerHTML=Object.keys(f).map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${k}</button>`).join('');$('code').value=edits[tab]??f[tab]}
+/* ---------- events ---------- */
+const pb=(t,l,sm,x)=>`<div class="blk ${t}" draggable="true" data-new="${t}"${x||''}><div class="hd">${l}<small>${sm}</small></div></div>`,pt=t=>pb(t,T[t][0],T[t][1]);
+$('pal').innerHTML='<h3>Grundbausteine</h3>'+['attn','mlp','moe'].map(pt).join('')+'<h3>Struktur (nimmt Blöcke auf)</h3>'+['repeat','parallel','loop'].map(pt).join('')+'<h3>Frei</h3>'+pb('custom','Eigener Block','Gated Conv')+pb('custom','Token-Shift','Vorlage',' data-tpl="Token-Shift"')+pb('custom','Leerer Block','bei null starten',' data-tpl="Leer"');
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-pre="${k}">${k}</button>`).join('');
+fields($('glob'),G,GF,'G');
+function add(t,pid,i,tp){const n=mk(t,tp&&TPL[tp]),a=kids(pid);a.splice(i==null?a.length:i,0,n);sel=n.id;render()}
+document.addEventListener('click',e=>{const t=e.target;
+if(t.id==='undo'){const z=undoS.pop();if(z){const o=JSON.parse(z);root=o.root;G=o.G;uid=o.uid;sel=0;fields($('glob'),G,GF,'G');render()}return}
+if(t.dataset.pre||t.dataset.a||t.closest('[data-new]'))snap();
+if(t.dataset.pre){root=PRE[t.dataset.pre]();sel=0;render();return}
+if(t.dataset.tab){tab=t.dataset.tab;codeOut();return}
+const nw=t.closest('[data-new]');if(nw){const r=sel&&find(sel);const c=r&&r.n.ch?r.n.id:0;add(nw.dataset.new,c,null,nw.dataset.tpl);return}
+const b=t.closest('#tree .blk');if(!b||t.tagName==='INPUT')return;const id=+b.dataset.id,r=find(id);
+if(t.dataset.a==='del'){r.arr.splice(r.i,1);if(sel===id||!find(sel))sel=0;render();return}
+if(t.dataset.a==='col'){r.n.col=!r.n.col;render();return}
+if(t.dataset.a==='dup'){const cl=x=>({...x,id:uid++,p:{...x.p},ch:x.ch&&x.ch.map(cl)});const c=cl(r.n);r.arr.splice(r.i+1,0,c);sel=c.id;render();return}
+if(t.dataset.a==='up'&&r.i>0){[r.arr[r.i-1],r.arr[r.i]]=[r.arr[r.i],r.arr[r.i-1]];render();return}
+if(t.dataset.a==='dn'&&r.i<r.arr.length-1){[r.arr[r.i+1],r.arr[r.i]]=[r.arr[r.i],r.arr[r.i+1]];render();return}
+sel=id;render()});
+document.addEventListener('input',e=>{const t=e.target,o=t.dataset.o;if(!o)return;const r0=o==='i'?find(+t.dataset.id):sel&&find(sel),obj=o==='G'?G:r0&&r0.n.p;if(!obj)return;
+obj[t.dataset.k]=t.dataset.t==='b'?t.checked:t.dataset.t==='n'?(t.value===''?0:parseFloat(t.value)):t.value;if(o==='i'){stats();edits={};codeOut();if(+t.dataset.id===sel)insp()}else refresh()});
+let undoS=[],edits={};const snap=()=>{undoS.push(JSON.stringify({root,G,uid}));if(undoS.length>50)undoS.shift()};
+let drag=null;
+document.addEventListener('dragstart',e=>{const n=e.target.closest&&e.target.closest('[data-new]'),h=e.target.closest&&e.target.closest('[data-grip]');
+drag=n?{new:n.dataset.new,tpl:n.dataset.tpl}:h?{id:+h.dataset.grip}:null;if(drag){e.dataTransfer.setData('text/plain','x');const bb=e.target.closest('.blk');if(bb)e.dataTransfer.setDragImage(bb,12,12)}});
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot');document.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));if(s&&drag){e.preventDefault();s.classList.add('over')}});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s||!drag)return;e.preventDefault();snap();const pid=+s.dataset.p;let i=+s.dataset.i;
+if(drag.new){add(drag.new,pid,i,drag.tpl)}else{const r=find(drag.id);if(!r)return;if(r.n.ch&&(r.n.id===pid||find(pid,r.n.ch)))return;
+const dest=kids(pid);if(dest===r.arr&&r.i<i)i--;r.arr.splice(r.i,1);kids(pid).splice(i,0,r.n);render()}drag=null});
+document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'))});
+$('copy').onclick=()=>{const txt=$('code').value;const done=()=>{$('msg').textContent='Kopiert: '+tab;setTimeout(()=>$('msg').textContent='',1800)};
+try{navigator.clipboard.writeText(txt).then(done,fb)}catch(_){fb()}
+function fb(){$('code').select();$('msg').textContent='Markiert. Strg/Cmd+C drücken.'}};
+$('code').oninput=()=>{edits[tab]=$('code').value};root=PRE['Standard (Llama-Stil)']();render();
+</script></body></html>
